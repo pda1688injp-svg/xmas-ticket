@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14213d">
+<title>Roblox 時間申請票</title>
+<style>
+  :root {
+    --night: #14213d; --panel: #20325a; --line: #0b1428;
+    --red: #e63b3b; --red-d: #a01f2a; --green: #35b558; --green-d: #1c7a39;
+    --gold: #ffc93c; --gold-d: #c78a12; --snow: #f4f8ff; --muted: #b3c2e2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--night); color: var(--snow);
+    font-family: "Arial Rounded MT Bold", "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-weight: 700; line-height: 1.5; touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  #snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #snow i { position: absolute; top: -20px; background: #fff; opacity: .5; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate(30px, 110vh) rotate(180deg); } }
+  .screen {
+    position: relative; max-width: 440px; min-height: 100vh; min-height: 100dvh; margin: auto;
+    padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+  h1 { margin: 0; font-size: 30px; line-height: 1.25; text-align: center; font-weight: 900; }
+  p { margin: 0; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .scene { display: block; width: 100%; max-height: 190px; }
+
+  /* 積木按鈕：底部厚邊，按下時下沉 */
+  .btn {
+    width: 100%; min-height: 64px; border-radius: 10px; font-size: 22px; font-weight: 900;
+    background: var(--green); box-shadow: 0 7px 0 var(--green-d); transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--green-d); }
+  .btn.gray { background: #52658f; box-shadow: 0 7px 0 #33436a; }
+  .btn:disabled { background: #46557a; box-shadow: 0 7px 0 #303d5e; color: #c3cde4; cursor: default; transform: none; }
+
+  /* 密碼 */
+  #dots { display: flex; justify-content: center; gap: 12px; }
+  #dots span { width: 48px; height: 48px; border-radius: 8px; background: var(--line); border: 3px solid #3a4f80; }
+  #dots span.on { background: var(--gold); border-color: var(--gold-d); }
+  #dots.bad { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  #msg { min-height: 24px; color: #ffb3b3; }
+  #pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
+  #pad button { height: 60px; font-size: 26px; border-radius: 10px; background: #34497c; box-shadow: 0 6px 0 #1b2a4f; }
+  #pad button:active { transform: translateY(5px); box-shadow: 0 1px 0 #1b2a4f; }
+  #pad button.word { font-size: 17px; }
+
+  /* 剩餘時間 */
+  .panel { background: var(--panel); border: 4px solid var(--line); border-radius: 14px; padding: 18px; }
+  #left { font-size: 76px; line-height: 1; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  #left small { font-size: 24px; margin-left: 6px; color: var(--snow); }
+  #bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 26px; }
+  #bar div { position: relative; height: 40px; border-radius: 5px; background: var(--line); }
+  #bar div.full { background: var(--green); box-shadow: inset 0 -8px 0 var(--green-d); }
+  #bar div.full::before, #bar div.full::after {
+    content: ""; position: absolute; top: -8px; width: 26%; height: 8px; background: var(--green); border-radius: 3px 3px 0 0;
+  }
+  #bar div.full::before { left: 16%; } #bar div.full::after { right: 16%; }
+  #tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stub { min-height: 72px; border-radius: 10px; padding: 10px 14px; background: var(--red); box-shadow: inset 0 -6px 0 var(--red-d); font-size: 20px; }
+  .stub span { display: block; font-size: 14px; }
+  .stub.used { background: transparent; box-shadow: none; border: 3px dashed #4a5f91; color: var(--muted); width: 100%; text-align: left; }
+
+  /* 彈窗與票券 */
+  .cover { position: fixed; inset: 0; z-index: 5; background: rgba(8, 14, 30, .88); overflow: auto; display: grid; place-items: center; padding: 20px; }
+  .box { width: 100%; max-width: 380px; display: grid; gap: 18px; }
+  #pass { background: var(--gold); color: #3a2300; border-radius: 16px; text-align: center; overflow: hidden; animation: pop .35s cubic-bezier(.2, 1.5, .5, 1); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  #pass header { background: var(--red); color: #fff; padding: 14px; font-size: 20px; }
+  #pass .body { padding: 20px; }
+  #pass .num { font-size: 92px; line-height: 1; font-weight: 900; }
+  #pass footer { border-top: 4px dashed #8a5a00; padding: 16px; font-size: 16px; }
+  #clock { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #snow { display: none; } }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<main id="lock" class="screen">
+  <svg class="scene" viewBox="0 0 360 170" aria-hidden="true">
+    <rect x="20" y="146" width="320" height="24" rx="4" fill="#f4f8ff"/>
+    <g fill="#35b558"><rect x="150" y="38" width="60" height="30"/><rect x="130" y="68" width="100" height="34"/><rect x="108" y="102" width="144" height="32"/></g>
+    <g fill="#1c7a39"><rect x="150" y="60" width="60" height="8"/><rect x="130" y="94" width="100" height="8"/><rect x="108" y="126" width="144" height="8"/></g>
+    <rect x="168" y="134" width="24" height="14" fill="#8a5a2b"/>
+    <rect x="168" y="14" width="24" height="24" fill="#ffc93c" transform="rotate(45 180 26)"/>
+    <g fill="#e63b3b"><rect x="160" y="48" width="10" height="10"/><rect x="202" y="78" width="10" height="10"/><rect x="128" y="110" width="10" height="10"/></g>
+    <g fill="#ffc93c"><rect x="150" y="80" width="10" height="10"/><rect x="180" y="110" width="10" height="10"/><rect x="226" y="110" width="10" height="10"/></g>
+    <rect x="40" y="100" width="50" height="48" fill="#e63b3b"/><rect x="60" y="100" width="10" height="48" fill="#ffc93c"/><rect x="36" y="92" width="58" height="12" fill="#a01f2a"/>
+    <rect x="272" y="110" width="46" height="38" fill="#3f8cff"/><rect x="290" y="110" width="10" height="38" fill="#fff"/><rect x="268" y="102" width="54" height="12" fill="#1f5dbd"/>
+  </svg>
+  <h1>Roblox 時間申請票</h1>
+  <p class="center muted">聖誕快樂！輸入密碼打開禮物</p>
+  <div id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <p id="msg" class="center" role="status"></p>
+  <div id="pad"></div>
+</main>
+
+<main id="home" class="screen" hidden>
+  <h1>Roblox 時間申請票</h1>
+  <section class="panel center">
+    <p>剩餘遊戲時間</p>
+    <div id="left"></div>
+    <div id="bar" role="progressbar" aria-label="剩餘遊戲時間" aria-valuemin="0"></div>
+  </section>
+  <section id="tickets"></section>
+  <button id="apply" class="btn"></button>
+  <p id="note" class="center muted"></p>
+</main>
+
+<div id="ask" class="cover" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <div class="box panel center">
+    <h1 id="askTitle">要用掉 1 張票嗎？</h1>
+    <p>會減少 30 分鐘，用掉後不能取消。</p>
+    <button id="yes" class="btn">申請 30 分鐘</button>
+    <button id="no" class="btn gray">先不要</button>
+  </div>
+</div>
+
+<div id="show" class="cover" role="dialog" aria-modal="true" aria-label="遊戲時間票" hidden>
+  <div class="box">
+    <div id="pass">
+      <header>Roblox 遊戲時間票</header>
+      <div class="body">
+        <p id="passNo"></p>
+        <div class="num">30</div>
+        <p style="font-size:24px">分鐘</p>
+        <p id="passTime"></p>
+      </div>
+      <footer>現在時間<b id="clock"></b>請把這個畫面拿給爸媽看</footer>
+    </div>
+    <button id="close" class="btn gray">回到主頁面</button>
+  </div>
+</div>
+
+<script>
+// ===== 可調整的設定 =====
+const PASSWORD = '0808';
+const TOTAL_TICKETS = 4;        // 4 張 x 30 分鐘 = 2 小時
+const MINUTES = 30;
+const KEY = 'roblox-ticket-2026'; // 改掉這個名稱，等於重新發一份禮物
+
+const $ = id => document.getElementById(id);
+const pad2 = n => String(n).padStart(2, '0');
+const hms = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+
+// 已使用的票：每張票的申請時間
+function load() {
+  try {
+    const a = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(a) ? a.slice(0, TOTAL_TICKETS) : [];
+  } catch { return []; }
+}
+function save(a) {
+  try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch { return false; }
+}
+
+function render() {
+  const used = load(), left = TOTAL_TICKETS - used.length;
+  $('left').innerHTML = `${left * MINUTES}<small>分鐘</small>`;
+  const bar = $('bar');
+  bar.innerHTML = Array.from({ length: TOTAL_TICKETS }, (_, i) => `<div class="${i < left ? 'full' : ''}"></div>`).join('');
+  bar.setAttribute('aria-valuemax', TOTAL_TICKETS * MINUTES);
+  bar.setAttribute('aria-valuenow', left * MINUTES);
+  const box = $('tickets');
+  box.innerHTML = '';
+  for (let i = 0; i < TOTAL_TICKETS; i++) {
+    const el = document.createElement(i < used.length ? 'button' : 'div');
+    el.className = 'stub' + (i < used.length ? ' used' : '');
+    el.innerHTML = `票 ${i + 1}<span>${i < used.length ? when(used[i]) + ' 已使用' : MINUTES + ' 分鐘'}</span>`;
+    if (i < used.length) el.onclick = () => showPass(i);
+    box.append(el);
+  }
+  $('apply').disabled = left === 0;
+  $('apply').textContent = left ? `申請 ${MINUTES} 分鐘` : '全部用完了';
+  $('note').textContent = left ? '申請後，把票拿給爸媽看就可以玩' : '4 張票都用完了，聖誕快樂！';
+}
+
+let timer;
+function showPass(i) {
+  const t = load()[i];
+  $('passNo').textContent = `第 ${i + 1} 張，共 ${TOTAL_TICKETS} 張`;
+  $('passTime').textContent = `申請時間 ${when(t)}`;
+  const tick = () => { $('clock').textContent = hms(new Date()); };
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  $('show').hidden = false;
+}
+
+$('apply').onclick = () => { $('ask').hidden = false; };
+$('no').onclick = () => { $('ask').hidden = true; };
+$('yes').onclick = () => {
+  if ($('ask').hidden) return;
+  $('ask').hidden = true;
+  const used = load();               // 重新讀取，避免多個分頁重複扣票
+  if (used.length < TOTAL_TICKETS) {
+    used.push(Date.now());
+    if (!save(used)) { $('note').textContent = '無法記錄時間，請關閉無痕模式後再試一次'; return; }
+    render(); showPass(used.length - 1);
+  } else render();
+};
+$('close').onclick = () => { $('show').hidden = true; clearInterval(timer); };
+addEventListener('storage', render);
+addEventListener('pageshow', render);
+
+// 密碼鍵盤
+let code = '';
+function draw() { [...$('dots').children].forEach((s, i) => s.classList.toggle('on', i < code.length)); }
+function press(k) {
+  if ($('lock').hidden) return;
+  $('msg').textContent = '';
+  if (k === 'del') code = code.slice(0, -1);
+  else if (code.length < 4) code += k;
+  draw();
+  if (code.length < 4) return;
+  if (code === PASSWORD) { $('lock').hidden = true; $('home').hidden = false; render(); scrollTo(0, 0); return; }
+  code = '';
+  $('msg').textContent = '密碼不對，再試一次';
+  $('dots').classList.remove('bad'); void $('dots').offsetWidth; $('dots').classList.add('bad');
+  draw();
+}
+for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del']) {
+  if (!k) { $('pad').append(document.createElement('span')); continue; }
+  const b = document.createElement('button');
+  b.textContent = k === 'del' ? '刪除' : k;
+  if (k === 'del') b.className = 'word';
+  b.onclick = () => press(k);
+  $('pad').append(b);
+}
+addEventListener('keydown', e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); });
+
+// 方塊雪花
+for (let i = 0; i < 18; i++) {
+  const s = document.createElement('i'), size = 4 + Math.random() * 7;
+  s.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 16}s`;
+  $('snow').append(s);
+}
+</script>
+</body>
+</html>
