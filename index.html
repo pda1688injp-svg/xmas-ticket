@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14213d">
-<title>Roblox 時間申請票</title>
+<title>Roblox タイムチケット</title>
 <style>
   :root {
     --night: #14213d; --panel: #20325a; --line: #0b1428;
@@ -17,7 +17,7 @@
   html, body { margin: 0; min-height: 100%; }
   body {
     background: var(--night); color: var(--snow);
-    font-family: "Arial Rounded MT Bold", "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
     font-weight: 700; line-height: 1.5; touch-action: manipulation;
   }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; }
@@ -101,19 +101,19 @@
     <rect x="40" y="100" width="50" height="48" fill="#e63b3b"/><rect x="60" y="100" width="10" height="48" fill="#ffc93c"/><rect x="36" y="92" width="58" height="12" fill="#a01f2a"/>
     <rect x="272" y="110" width="46" height="38" fill="#3f8cff"/><rect x="290" y="110" width="10" height="38" fill="#fff"/><rect x="268" y="102" width="54" height="12" fill="#1f5dbd"/>
   </svg>
-  <h1>Roblox 時間申請票</h1>
-  <p class="center muted">聖誕快樂！輸入密碼打開禮物</p>
+  <h1>Roblox タイムチケット</h1>
+  <p class="center muted">メリークリスマス！パスワードを入れてね</p>
   <div id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <p id="msg" class="center" role="status"></p>
   <div id="pad"></div>
 </main>
 
 <main id="home" class="screen" hidden>
-  <h1>Roblox 時間申請票</h1>
+  <h1>Roblox タイムチケット</h1>
   <section class="panel center">
-    <p>剩餘遊戲時間</p>
+    <p>のこり時間</p>
     <div id="left"></div>
-    <div id="bar" role="progressbar" aria-label="剩餘遊戲時間" aria-valuemin="0"></div>
+    <div id="bar" role="progressbar" aria-label="のこり時間" aria-valuemin="0"></div>
   </section>
   <section id="tickets"></section>
   <button id="apply" class="btn"></button>
@@ -122,26 +122,26 @@
 
 <div id="ask" class="cover" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
   <div class="box panel center">
-    <h1 id="askTitle">要用掉 1 張票嗎？</h1>
-    <p>會減少 30 分鐘，用掉後不能取消。</p>
-    <button id="yes" class="btn">申請 30 分鐘</button>
-    <button id="no" class="btn gray">先不要</button>
+    <h1 id="askTitle">チケットを1枚使う？</h1>
+    <p>30分へるよ。<br>使ったら元にもどせないよ。</p>
+    <button id="yes" class="btn">30分 使う</button>
+    <button id="no" class="btn gray">やめておく</button>
   </div>
 </div>
 
-<div id="show" class="cover" role="dialog" aria-modal="true" aria-label="遊戲時間票" hidden>
+<div id="show" class="cover" role="dialog" aria-modal="true" aria-label="プレイチケット" hidden>
   <div class="box">
     <div id="pass">
-      <header>Roblox 遊戲時間票</header>
+      <header>Roblox プレイチケット</header>
       <div class="body">
         <p id="passNo"></p>
         <div class="num">30</div>
-        <p style="font-size:24px">分鐘</p>
+        <p style="font-size:24px">分</p>
         <p id="passTime"></p>
       </div>
-      <footer>現在時間<b id="clock"></b>請把這個畫面拿給爸媽看</footer>
+      <footer>今の時刻<b id="clock"></b>この画面をパパかママに見せてね</footer>
     </div>
-    <button id="close" class="btn gray">回到主頁面</button>
+    <button id="close" class="btn gray">ホームにもどる</button>
   </div>
 </div>
 
@@ -170,7 +170,7 @@ function save(a) {
 
 function render() {
   const used = load(), left = TOTAL_TICKETS - used.length;
-  $('left').innerHTML = `${left * MINUTES}<small>分鐘</small>`;
+  $('left').innerHTML = `${left * MINUTES}<small>分</small>`;
   const bar = $('bar');
   bar.innerHTML = Array.from({ length: TOTAL_TICKETS }, (_, i) => `<div class="${i < left ? 'full' : ''}"></div>`).join('');
   bar.setAttribute('aria-valuemax', TOTAL_TICKETS * MINUTES);
@@ -180,20 +180,20 @@ function render() {
   for (let i = 0; i < TOTAL_TICKETS; i++) {
     const el = document.createElement(i < used.length ? 'button' : 'div');
     el.className = 'stub' + (i < used.length ? ' used' : '');
-    el.innerHTML = `票 ${i + 1}<span>${i < used.length ? when(used[i]) + ' 已使用' : MINUTES + ' 分鐘'}</span>`;
+    el.innerHTML = `チケット ${i + 1}<span>${i < used.length ? when(used[i]) + ' 使用' : MINUTES + '分'}</span>`;
     if (i < used.length) el.onclick = () => showPass(i);
     box.append(el);
   }
   $('apply').disabled = left === 0;
-  $('apply').textContent = left ? `申請 ${MINUTES} 分鐘` : '全部用完了';
-  $('note').textContent = left ? '申請後，把票拿給爸媽看就可以玩' : '4 張票都用完了，聖誕快樂！';
+  $('apply').textContent = left ? `${MINUTES}分 申請する` : 'ぜんぶ使ったよ';
+  $('note').textContent = left ? '申請したら、チケットをパパかママに見せてね' : 'チケットは全部使いました。楽しかった？';
 }
 
 let timer;
 function showPass(i) {
   const t = load()[i];
-  $('passNo').textContent = `第 ${i + 1} 張，共 ${TOTAL_TICKETS} 張`;
-  $('passTime').textContent = `申請時間 ${when(t)}`;
+  $('passNo').textContent = `${TOTAL_TICKETS}枚中 ${i + 1}枚目`;
+  $('passTime').textContent = `申請した時刻 ${when(t)}`;
   const tick = () => { $('clock').textContent = hms(new Date()); };
   tick(); clearInterval(timer); timer = setInterval(tick, 1000);
   $('show').hidden = false;
@@ -207,7 +207,7 @@ $('yes').onclick = () => {
   const used = load();               // 重新讀取，避免多個分頁重複扣票
   if (used.length < TOTAL_TICKETS) {
     used.push(Date.now());
-    if (!save(used)) { $('note').textContent = '無法記錄時間，請關閉無痕模式後再試一次'; return; }
+    if (!save(used)) { $('note').textContent = '記録できませんでした。プライベートモードをオフにして、もう一度ためしてね'; return; }
     render(); showPass(used.length - 1);
   } else render();
 };
@@ -227,14 +227,14 @@ function press(k) {
   if (code.length < 4) return;
   if (code === PASSWORD) { $('lock').hidden = true; $('home').hidden = false; render(); scrollTo(0, 0); return; }
   code = '';
-  $('msg').textContent = '密碼不對，再試一次';
+  $('msg').textContent = 'パスワードがちがうよ。もう一度！';
   $('dots').classList.remove('bad'); void $('dots').offsetWidth; $('dots').classList.add('bad');
   draw();
 }
 for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del']) {
   if (!k) { $('pad').append(document.createElement('span')); continue; }
   const b = document.createElement('button');
-  b.textContent = k === 'del' ? '刪除' : k;
+  b.textContent = k === 'del' ? '消す' : k;
   if (k === 'del') b.className = 'word';
   b.onclick = () => press(k);
   $('pad').append(b);
